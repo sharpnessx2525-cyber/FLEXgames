@@ -33,8 +33,6 @@ const paymentQr = paymentPanel.querySelector("img");
 const gopayDetails = document.getElementById("gopayDetails");
 const gopayNumber = document.getElementById("gopayNumber");
 const copyGopay = document.getElementById("copyGopay");
-const orderReference = document.getElementById("orderReference");
-const apiBaseUrl = document.querySelector('meta[name="api-base-url"]')?.content.trim().replace(/\/+$/, "") ?? "";
 let selectedGameName = "";
 let selectedGameSlug = "";
 
@@ -308,7 +306,6 @@ function selectGame(card) {
     orderForm.reset();
     totalPrice.textContent = formatRupiah(0);
     summaryProduct.textContent = "Pilih nominal top up";
-    orderReference.textContent = "-";
     paymentPanel.hidden = true;
     document.body.classList.add("is-ordering");
     orderSection.hidden = false;
@@ -371,23 +368,19 @@ orderForm.querySelectorAll('input[name="product"]').forEach(productOption => {
         totalPrice.textContent = formatRupiah(price);
         summaryProduct.textContent = packageName;
         paymentPanel.hidden = true;
-        orderReference.textContent = "-";
     });
 });
 
 paymentSelect.addEventListener("change", () => {
     paymentPanel.hidden = true;
-    orderReference.textContent = "-";
 });
 
 playerId.addEventListener("input", () => {
     paymentPanel.hidden = true;
-    orderReference.textContent = "-";
 });
 
 serverId.addEventListener("input", () => {
     paymentPanel.hidden = true;
-    orderReference.textContent = "-";
 });
 
 copyGopay.addEventListener("click", () => {
@@ -405,7 +398,7 @@ copyGopay.addEventListener("click", () => {
    ORDER VALIDATION
 ===================================== */
 
-orderForm.addEventListener("submit", async event => {
+orderForm.addEventListener("submit", event => {
     event.preventDefault();
 
     const game = selectedGameName.trim();
@@ -440,69 +433,18 @@ orderForm.addEventListener("submit", async event => {
         return;
     }
 
-    if (!apiBaseUrl && (location.protocol === "file:" || location.hostname.endsWith("github.io"))) {
-        showToast("Backend MySQL belum terhubung. Jalankan backend atau atur URL API terlebih dahulu.", "error");
-        return;
-    }
-
-    const order = {
-        gameSlug: selectedGameSlug,
-        playerId: userId,
-        serverId: selectedGameSlug === "mobile-legends" ? serverId.value.trim() : null,
-        amount: product,
-        payment
-    };
-
-    const submitButton = orderForm.querySelector('button[type="submit"]');
-    submitButton.disabled = true;
-
-    try {
-        const response = await fetch(`${apiBaseUrl}/api/orders`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(order),
-            signal: AbortSignal.timeout(10000)
-        });
-        const result = await response.json().catch(() => null);
-
-        if (!response.ok) {
-            throw new Error(result?.error || "Pesanan gagal disimpan.");
-        }
-
-        if (result?.orderId === undefined || result?.orderId === null) {
-            throw new Error("Server tidak mengembalikan nomor pesanan.");
-        }
-
-        orderReference.textContent = String(result.orderId);
-        paymentAmount.textContent = formatRupiah(product);
-        const isGopay = payment === "GoPay";
-        paymentMethodLabel.textContent = isGopay ? "PEMBAYARAN GOPAY" : "PEMBAYARAN QRIS";
-        paymentTitle.textContent = isGopay ? "Kirim pembayaran ke GoPay" : "Scan untuk membayar";
-        paymentInstructions.textContent = isGopay
-            ? "Kirim sesuai nominal ke nomor GoPay berikut. Pastikan nomor tujuan sudah benar."
-            : "Gunakan aplikasi pembayaran yang mendukung QRIS.";
-        paymentQr.hidden = isGopay;
-        gopayDetails.hidden = !isGopay;
-        paymentPanel.hidden = false;
-        paymentPanel.scrollIntoView({
-            behavior: prefersReducedMotion ? "auto" : "smooth",
-            block: "center"
-        });
-
-        showToast(
-            isGopay ? "Pesanan tersimpan. Nomor GoPay ditampilkan; pembayaran belum diverifikasi otomatis." :
-                "Pesanan tersimpan. Kode QR ditampilkan; pembayaran belum diverifikasi otomatis.",
-            "success"
-        );
-    } catch (error) {
-        console.error("Gagal menyimpan pesanan:", error);
-        showToast(
-            error instanceof TypeError || error.name === "TimeoutError"
-                ? "Server pesanan tidak bisa dihubungi. Pastikan backend MySQL aktif."
-                : error.message,
-            "error"
-        );
-    } finally {
-        submitButton.disabled = false;
-    }
+    paymentAmount.textContent = formatRupiah(product);
+    const isGopay = payment === "GoPay";
+    paymentMethodLabel.textContent = isGopay ? "PEMBAYARAN GOPAY" : "PEMBAYARAN QRIS";
+    paymentTitle.textContent = isGopay ? "Kirim pembayaran ke GoPay" : "Scan untuk membayar";
+    paymentInstructions.textContent = isGopay
+        ? "Kirim sesuai nominal ke nomor GoPay berikut. Pastikan nomor tujuan sudah benar."
+        : "Gunakan aplikasi pembayaran yang mendukung QRIS.";
+    paymentQr.hidden = isGopay;
+    gopayDetails.hidden = !isGopay;
+    paymentPanel.hidden = false;
+    paymentPanel.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "center"
+    });
 });
