@@ -7,15 +7,36 @@
 
 const loader = document.getElementById("loader");
 const gameCards = document.querySelectorAll(".game-card");
-const selectedGame = document.getElementById("selectedGame");
 const orderForm = document.getElementById("orderForm");
-const productSelect = document.getElementById("product");
 const paymentSelect = document.getElementById("payment");
 const totalPrice = document.getElementById("totalPrice");
 const toastContainer = document.getElementById("toastContainer");
 const gameSearch = document.getElementById("gameSearch");
 const paymentPanel = document.getElementById("paymentPanel");
 const paymentAmount = document.getElementById("paymentAmount");
+const paymentTitle = document.getElementById("paymentTitle");
+const orderSection = document.getElementById("order");
+const backToGames = document.getElementById("backToGames");
+const orderTitle = document.getElementById("orderTitle");
+const orderGameImage = document.getElementById("orderGameImage");
+const orderGameFallback = document.getElementById("orderGameFallback");
+const breadcrumbGame = document.getElementById("breadcrumbGame");
+const playerId = document.getElementById("playerId");
+const playerIdLabel = document.getElementById("playerIdLabel");
+const playerIdHelp = document.getElementById("playerIdHelp");
+const serverIdGroup = document.getElementById("serverIdGroup");
+const serverId = document.getElementById("serverId");
+const summaryProduct = document.getElementById("summaryProduct");
+const paymentMethodLabel = document.getElementById("paymentMethodLabel");
+const paymentInstructions = document.getElementById("paymentInstructions");
+const paymentQr = paymentPanel.querySelector("img");
+const gopayDetails = document.getElementById("gopayDetails");
+const gopayNumber = document.getElementById("gopayNumber");
+const copyGopay = document.getElementById("copyGopay");
+const orderReference = document.getElementById("orderReference");
+const apiBaseUrl = document.querySelector('meta[name="api-base-url"]')?.content.trim().replace(/\/+$/, "") ?? "";
+let selectedGameName = "";
+let selectedGameSlug = "";
 
 gameCards.forEach(card => {
     const image = card.querySelector("img");
@@ -157,161 +178,6 @@ if (
     });
 }
 
-/* =====================================
-   LOADING SCREEN
-===================================== */
-
-window.addEventListener("load", () => {
-    setTimeout(() => {
-        loader.classList.add("hidden");
-    }, 800);
-});
-
-/* =====================================
-   TOAST NOTIFICATION
-===================================== */
-
-function showToast(message, type = "success") {
-    const toast = document.createElement("div");
-
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
-
-    toastContainer.appendChild(toast);
-
-    setTimeout(() => {
-        toast.remove();
-    }, 3500);
-}
-
-/* =====================================
-   GAME SELECTION
-===================================== */
-
-function selectGame(card) {
-    const gameName = card.dataset.game;
-
-    if (!gameName) return;
-
-    const formattedName = gameName
-        .split("-")
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-
-    selectedGame.value = formattedName;
-
-    document.getElementById("order").scrollIntoView({
-        behavior: "smooth"
-    });
-
-    showToast(`${formattedName} berhasil dipilih!`);
-}
-
-gameCards.forEach(card => {
-    card.addEventListener("click", () => {
-        gameCards.forEach(item => item.classList.remove("selected"));
-        card.classList.add("selected");
-        selectGame(card);
-    });
-
-    card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            gameCards.forEach(item => item.classList.remove("selected"));
-            card.classList.add("selected");
-            selectGame(card);
-        }
-    });
-});
-
-gameSearch.addEventListener("input", () => {
-    const query = gameSearch.value.trim().toLowerCase();
-
-    gameCards.forEach(card => {
-        const name = card.dataset.game.replaceAll("-", " ");
-        card.hidden = !name.includes(query);
-    });
-});
-
-/* =====================================
-   PRICE FORMAT
-===================================== */
-
-function formatRupiah(amount) {
-    return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0
-    }).format(amount);
-}
-
-productSelect.addEventListener("change", () => {
-    const price = Number(productSelect.value) || 0;
-
-    totalPrice.textContent = formatRupiah(price);
-    paymentPanel.hidden = true;
-});
-
-paymentSelect.addEventListener("change", () => {
-    paymentPanel.hidden = true;
-});
-
-/* =====================================
-   ORDER VALIDATION
-===================================== */
-
-orderForm.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const game = selectedGame.value.trim();
-    const playerId = document.getElementById("playerId").value.trim();
-    const product = Number(productSelect.value);
-    const payment = paymentSelect.value;
-
-    if (!game) {
-        showToast("Silakan pilih game terlebih dahulu.", "error");
-        return;
-    }
-
-    if (!playerId) {
-        showToast("User ID harus diisi.", "error");
-        return;
-    }
-
-    if (!product || !payment) {
-        showToast("Lengkapi nominal dan pembayaran.", "error");
-        return;
-    }
-
-    if (payment !== "QRIS") {
-        paymentPanel.hidden = true;
-        showToast("Pembayaran Transfer Bank dan DANA belum tersedia. Silakan pilih QRIS.", "error");
-        return;
-    }
-
-    // This frontend creates an order summary only.
-    // A trusted backend must create and verify real payments.
-
-    const order = {
-        game,
-        playerId,
-        amount: product,
-        payment,
-        status: "PENDING"
-    };
-
-    console.log("New order:", order);
-
-    paymentAmount.textContent = formatRupiah(product);
-    paymentPanel.hidden = false;
-    paymentPanel.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "center"
-    });
-
-    showToast("Kode QR pembayaran ditampilkan. Pembayaran belum diverifikasi otomatis.", "success");
-});
-
 const heroVisual = document.querySelector(".hero-visual");
 const heroPointerLayers = [
     { element: heroConsole, strength: 1 },
@@ -370,3 +236,273 @@ if (
         heroConsole.style.removeProperty("--pointer-rotate-y");
     });
 }
+
+/* =====================================
+   LOADING SCREEN
+===================================== */
+
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        loader.classList.add("hidden");
+    }, 800);
+});
+
+/* =====================================
+   TOAST NOTIFICATION
+===================================== */
+
+function showToast(message, type = "success") {
+    const toast = document.createElement("div");
+
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3500);
+}
+
+/* =====================================
+   GAME SELECTION
+===================================== */
+
+function selectGame(card) {
+    const gameName = card.dataset.game;
+
+    if (!gameName) return;
+
+    selectedGameSlug = gameName;
+    selectedGameName = card.querySelector("h3").textContent.trim();
+    orderTitle.textContent = `Top Up ${selectedGameName}`;
+    breadcrumbGame.textContent = selectedGameName;
+
+    const gameImage = card.querySelector("img");
+    const gameFallback = card.querySelector(".game-fallback");
+    orderGameFallback.textContent = gameFallback.textContent.trim();
+    orderGameFallback.hidden = gameImage.classList.contains("is-ready");
+    orderGameImage.hidden = !gameImage.classList.contains("is-ready");
+    orderGameImage.src = gameImage.currentSrc || gameImage.src;
+    orderGameImage.alt = selectedGameName;
+    orderGameImage.onerror = () => {
+        orderGameImage.hidden = true;
+        orderGameFallback.hidden = false;
+    };
+    orderGameImage.onload = () => {
+        orderGameImage.hidden = false;
+        orderGameFallback.hidden = true;
+    };
+
+    const isRoblox = gameName === "roblox";
+    playerIdLabel.textContent = isRoblox ? "Username Roblox (wajib)" : "User ID / Player ID";
+    playerId.placeholder = isRoblox ? "Masukkan username Roblox" : "Masukkan User ID";
+    playerIdHelp.textContent = isRoblox
+        ? "Masukkan username Roblox, bukan kata sandi."
+        : "Masukkan ID akun game yang akan menerima top up.";
+
+    const needsServerId = gameName === "mobile-legends";
+    serverIdGroup.hidden = !needsServerId;
+    serverId.required = needsServerId;
+
+    orderForm.reset();
+    totalPrice.textContent = formatRupiah(0);
+    summaryProduct.textContent = "Pilih nominal top up";
+    orderReference.textContent = "-";
+    paymentPanel.hidden = true;
+    document.body.classList.add("is-ordering");
+    orderSection.hidden = false;
+    window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth"
+    });
+}
+
+backToGames.addEventListener("click", () => {
+    document.body.classList.remove("is-ordering");
+    orderSection.hidden = true;
+    document.getElementById("games").scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth"
+    });
+});
+
+gameCards.forEach(card => {
+    card.addEventListener("click", () => {
+        gameCards.forEach(item => item.classList.remove("selected"));
+        card.classList.add("selected");
+        selectGame(card);
+    });
+
+    card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            gameCards.forEach(item => item.classList.remove("selected"));
+            card.classList.add("selected");
+            selectGame(card);
+        }
+    });
+});
+
+gameSearch.addEventListener("input", () => {
+    const query = gameSearch.value.trim().toLowerCase();
+
+    gameCards.forEach(card => {
+        const name = card.dataset.game.replaceAll("-", " ");
+        card.hidden = !name.includes(query);
+    });
+});
+
+/* =====================================
+   PRICE FORMAT
+===================================== */
+
+function formatRupiah(amount) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(amount);
+}
+
+orderForm.querySelectorAll('input[name="product"]').forEach(productOption => {
+    productOption.addEventListener("change", () => {
+        const price = Number(productOption.value) || 0;
+        const packageName = productOption.closest(".package-option").querySelector(".package-name").textContent;
+        totalPrice.textContent = formatRupiah(price);
+        summaryProduct.textContent = packageName;
+        paymentPanel.hidden = true;
+        orderReference.textContent = "-";
+    });
+});
+
+paymentSelect.addEventListener("change", () => {
+    paymentPanel.hidden = true;
+    orderReference.textContent = "-";
+});
+
+playerId.addEventListener("input", () => {
+    paymentPanel.hidden = true;
+    orderReference.textContent = "-";
+});
+
+serverId.addEventListener("input", () => {
+    paymentPanel.hidden = true;
+    orderReference.textContent = "-";
+});
+
+copyGopay.addEventListener("click", () => {
+    if (!navigator.clipboard?.writeText) {
+        showToast("Fitur salin tidak tersedia. Salin nomor GoPay secara manual.", "error");
+        return;
+    }
+
+    navigator.clipboard.writeText(gopayNumber.textContent.trim())
+        .then(() => showToast("Nomor GoPay berhasil disalin.", "success"))
+        .catch(() => showToast("Nomor gagal disalin. Silakan salin secara manual.", "error"));
+});
+
+/* =====================================
+   ORDER VALIDATION
+===================================== */
+
+orderForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const game = selectedGameName.trim();
+    const userId = playerId.value.trim();
+    const product = Number(orderForm.querySelector('input[name="product"]:checked')?.value);
+    const payment = paymentSelect.value;
+
+    if (!game || !selectedGameSlug) {
+        showToast("Silakan pilih game terlebih dahulu.", "error");
+        return;
+    }
+
+    if (!userId) {
+        showToast("User ID harus diisi.", "error");
+        return;
+    }
+
+    if (selectedGameSlug === "mobile-legends" && !serverId.value.trim()) {
+        showToast("Server ID harus diisi.", "error");
+        serverId.focus();
+        return;
+    }
+
+    if (!product || !payment) {
+        showToast("Lengkapi nominal dan pembayaran.", "error");
+        return;
+    }
+
+    if (payment === "DANA") {
+        paymentPanel.hidden = true;
+        showToast("Pembayaran DANA belum tersedia. Silakan pilih QRIS atau GoPay.", "error");
+        return;
+    }
+
+    if (!apiBaseUrl && (location.protocol === "file:" || location.hostname.endsWith("github.io"))) {
+        showToast("Backend MySQL belum terhubung. Jalankan backend atau atur URL API terlebih dahulu.", "error");
+        return;
+    }
+
+    const order = {
+        gameSlug: selectedGameSlug,
+        playerId: userId,
+        serverId: selectedGameSlug === "mobile-legends" ? serverId.value.trim() : null,
+        amount: product,
+        payment
+    };
+
+    const submitButton = orderForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+
+    try {
+        const response = await fetch(`${apiBaseUrl}/api/orders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(order),
+            signal: AbortSignal.timeout(10000)
+        });
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw new Error(result?.error || "Pesanan gagal disimpan.");
+        }
+
+        if (result?.orderId === undefined || result?.orderId === null) {
+            throw new Error("Server tidak mengembalikan nomor pesanan.");
+        }
+
+        orderReference.textContent = String(result.orderId);
+        paymentAmount.textContent = formatRupiah(product);
+        const isGopay = payment === "GoPay";
+        paymentMethodLabel.textContent = isGopay ? "PEMBAYARAN GOPAY" : "PEMBAYARAN QRIS";
+        paymentTitle.textContent = isGopay ? "Kirim pembayaran ke GoPay" : "Scan untuk membayar";
+        paymentInstructions.textContent = isGopay
+            ? "Kirim sesuai nominal ke nomor GoPay berikut. Pastikan nomor tujuan sudah benar."
+            : "Gunakan aplikasi pembayaran yang mendukung QRIS.";
+        paymentQr.hidden = isGopay;
+        gopayDetails.hidden = !isGopay;
+        paymentPanel.hidden = false;
+        paymentPanel.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "center"
+        });
+
+        showToast(
+            isGopay ? "Pesanan tersimpan. Nomor GoPay ditampilkan; pembayaran belum diverifikasi otomatis." :
+                "Pesanan tersimpan. Kode QR ditampilkan; pembayaran belum diverifikasi otomatis.",
+            "success"
+        );
+    } catch (error) {
+        console.error("Gagal menyimpan pesanan:", error);
+        showToast(
+            error instanceof TypeError || error.name === "TimeoutError"
+                ? "Server pesanan tidak bisa dihubungi. Pastikan backend MySQL aktif."
+                : error.message,
+            "error"
+        );
+    } finally {
+        submitButton.disabled = false;
+    }
+});

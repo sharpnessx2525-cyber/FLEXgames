@@ -11,6 +11,7 @@
         content="FLEXgames menyediakan layanan top up game cepat dan terpercaya. Pilih game favorit dan metode pembayaran pilihanmu.">
 
     <meta name="theme-color" content="#09090f">
+    <meta name="api-base-url" content="">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +19,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 
-    <script src="script.js?v=2" defer></script>
+    <script src="script.js?v=4" defer></script>
 </head>
 
 <body>
@@ -95,7 +96,7 @@
                 </div>
                 <div class="hero-badge badge-bottom">
                     <span>✓</span>
-                    <div><strong>TF Aman</strong><small>Terpercaya</small></div>
+                    <div><strong>Transaksi Aman</strong><small>Terpercaya</small></div>
                 </div>
             </div>
 
@@ -263,69 +264,137 @@
         </section>
 
         <!-- Order Section -->
-        <section class="order-section container" id="order">
+        <section class="order-section container" id="order" hidden>
+            <nav class="order-breadcrumb" aria-label="Breadcrumb">
+                <button type="button" id="backToGames" class="back-button">← Kembali ke daftar game</button>
+                <span aria-hidden="true">/</span>
+                <span id="breadcrumbGame">Pilih Game</span>
+            </nav>
 
-            <div class="section-heading">
-                <span class="section-label">ORDER CENTER</span>
-                <h2>Form Top Up</h2>
-                <p>Lengkapi detail pesanan game kamu.</p>
+            <div class="order-title-row">
+                <div class="order-game-heading">
+                    <img id="orderGameImage" src="" alt="" hidden>
+                    <span id="orderGameFallback" class="order-game-fallback" aria-hidden="true" hidden></span>
+                    <div>
+                        <span class="section-label">TOP UP GAME</span>
+                        <h1 id="orderTitle">Top Up Game</h1>
+                    </div>
+                </div>
+                <div class="order-trust-badge"><span aria-hidden="true">✓</span> Transaksi mudah & aman</div>
             </div>
 
             <form id="orderForm" class="order-form">
+                <section class="order-card method-card" aria-labelledby="methodTitle">
+                    <div class="order-card-heading">
+                        <div>
+                            <h2 id="methodTitle">Metode Top Up</h2>
+                            <p>Pilih produk dan isi ID game kamu. Kami tidak pernah meminta kata sandi.</p>
+                        </div>
+                        <span class="availability-badge">● Tersedia</span>
+                    </div>
+                    <div class="method-option" aria-label="Metode top up via ID game dipilih">
+                        <span class="method-icon" aria-hidden="true">✦</span>
+                        <span><strong>Top Up via ID Game</strong><small>Masukkan ID akun untuk menerima produk</small></span>
+                        <span class="method-check" aria-hidden="true">✓</span>
+                    </div>
+                    <details class="buy-guide">
+                        <summary><span aria-hidden="true">ⓘ</span> Cara beli</summary>
+                        <ol>
+                            <li>Pilih nominal top up yang kamu inginkan.</li>
+                            <li>Masukkan ID game dengan benar dan pilih metode pembayaran.</li>
+                            <li>Periksa total pesanan sebelum melanjutkan.</li>
+                        </ol>
+                    </details>
+                </section>
 
-                <div class="form-group">
-                    <label for="selectedGame">Game</label>
-                    <input type="text" id="selectedGame"
-                        placeholder="Pilih game terlebih dahulu"
-                        readonly required>
+                <section class="order-card" aria-labelledby="packageTitle">
+                    <div class="order-card-heading">
+                        <div>
+                            <h2 id="packageTitle">Pilih Nominal</h2>
+                            <p>Pilih salah satu paket harga untuk melanjutkan.</p>
+                        </div>
+                    </div>
+                    <fieldset class="package-grid" aria-label="Pilihan nominal top up">
+                        <legend class="visually-hidden">Pilih paket nominal</legend>
+                        <label class="package-option">
+                            <input type="radio" name="product" value="10000" required>
+                            <span class="package-name">Paket Hemat</span>
+                            <strong>Rp10.000</strong>
+                        </label>
+                        <label class="package-option">
+                            <input type="radio" name="product" value="20000">
+                            <span class="package-name">Paket Populer</span>
+                            <strong>Rp20.000</strong>
+                        </label>
+                        <label class="package-option">
+                            <input type="radio" name="product" value="50000">
+                            <span class="package-name">Paket Spesial</span>
+                            <strong>Rp50.000</strong>
+                        </label>
+                        <label class="package-option">
+                            <input type="radio" name="product" value="100000">
+                            <span class="package-name">Paket Sultan</span>
+                            <strong>Rp100.000</strong>
+                        </label>
+                    </fieldset>
+                </section>
+
+                <section class="order-card" aria-labelledby="userDetailsTitle">
+                    <div class="order-card-heading">
+                        <div>
+                            <h2 id="userDetailsTitle">Detail User</h2>
+                            <p>Pastikan ID yang dimasukkan sudah benar.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label id="playerIdLabel" for="playerId">User ID / Player ID</label>
+                        <input type="text" id="playerId" placeholder="Masukkan User ID" required maxlength="60" autocomplete="off">
+                        <small class="field-help" id="playerIdHelp">Masukkan ID akun game yang akan menerima top up.</small>
+                    </div>
+                    <div class="form-group server-id-group" id="serverIdGroup" hidden>
+                        <label for="serverId">Server ID</label>
+                        <input type="text" id="serverId" placeholder="Masukkan Server ID" maxlength="30" autocomplete="off">
+                    </div>
+                    <div class="form-notice"><span aria-hidden="true">!</span> Periksa kembali detail akun sebelum membuat pesanan.</div>
+                </section>
+
+                <section class="order-card" aria-labelledby="paymentMethodTitle">
+                    <div class="order-card-heading">
+                        <div>
+                            <h2 id="paymentMethodTitle">Metode Pembayaran</h2>
+                            <p>Pilih metode pembayaran yang tersedia.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment">Pembayaran</label>
+                        <select id="payment" required>
+                            <option value="">Pilih pembayaran</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="GoPay">GoPay</option>
+                            <option value="DANA">DANA (segera hadir)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <div class="order-summary">
+                    <div><span id="summaryProduct">Pilih nominal top up</span><strong id="totalPrice">Rp0</strong></div>
+                    <button type="submit" class="primary-button">Lanjutkan Pesanan <span aria-hidden="true">→</span></button>
                 </div>
-
-                <div class="form-group">
-                    <label for="playerId">User ID / Player ID</label>
-                    <input type="text" id="playerId"
-                        placeholder="Masukkan User ID"
-                        required maxlength="60">
-                </div>
-
-                <div class="form-group">
-                    <label for="product">Nominal Top Up</label>
-                    <select id="product" required>
-                        <option value="">Pilih nominal</option>
-                        <option value="10000">Rp10.000</option>
-                        <option value="20000">Rp20.000</option>
-                        <option value="50000">Rp50.000</option>
-                        <option value="100000">Rp100.000</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="payment">Metode Pembayaran</label>
-                    <select id="payment" required>
-                        <option value="">Pilih pembayaran</option>
-                        <option value="QRIS">QRIS</option>
-                        <option value="Transfer Bank">Transfer Bank</option>
-                        <option value="DANA">DANA</option>
-                    </select>
-                </div>
-
-                <div class="order-total">
-                    <span>Total Pembayaran</span>
-                    <strong id="totalPrice">Rp0</strong>
-                </div>
-
-                <button type="submit" class="primary-button">
-                    Lanjutkan Pesanan
-                </button>
-
             </form>
 
             <div class="payment-panel" id="paymentPanel" aria-labelledby="paymentTitle" hidden>
-                <span class="section-label">PEMBAYARAN QRIS</span>
+                <span class="section-label" id="paymentMethodLabel">PEMBAYARAN</span>
                 <h3 id="paymentTitle">Scan untuk membayar</h3>
-                <p>Gunakan aplikasi pembayaran yang mendukung QRIS.</p>
+                <p id="paymentInstructions">Gunakan aplikasi pembayaran yang mendukung QRIS.</p>
+                <p class="order-reference">ID pesanan: <strong id="orderReference">-</strong></p>
                 <img src="assets/payment-qr.png" alt="Kode QR pembayaran FLEXgames">
+                <div class="gopay-details" id="gopayDetails" hidden>
+                    <span>Nomor GoPay</span>
+                    <strong id="gopayNumber">85697707758</strong>
+                    <button type="button" class="copy-button" id="copyGopay">Salin nomor</button>
+                </div>
                 <p class="payment-amount">Total pembayaran: <strong id="paymentAmount">Rp0</strong></p>
-                <p class="payment-note">Pembayaran didukung oleh gopay,Dana,QRIS,OVO.</p>
+                <p class="payment-note">Periksa kembali nomor tujuan dan nominal. Pembayaran belum diverifikasi otomatis.</p>
             </div>
         </section>
 
